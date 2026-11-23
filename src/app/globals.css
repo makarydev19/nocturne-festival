@@ -1,0 +1,474 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   NOCTURNE design tokens (DESIGN.md §2)
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-void: #07070a;
+  --color-ink: #0e0e13;
+  --color-surface: #15151c;
+  --color-line: #2a2a35;
+  --color-bone: #edebf2;
+  --color-mute: #8a8798;
+  --color-lime: #c6ff1a;
+  --color-uv: #7b3bff;
+  --color-uv-300: #a57cff;
+  --color-danger: #ff4d6d;
+
+  /* Fluid type scale */
+  --text-mega: clamp(4.75rem, 1.2rem + 20vw, 19rem);
+  --text-mega--line-height: 0.8;
+  --text-mega--letter-spacing: -0.01em;
+  --text-d1: clamp(3rem, 1.6rem + 7.2vw, 9rem);
+  --text-d1--line-height: 0.85;
+  --text-d1--letter-spacing: -0.01em;
+  --text-d2: clamp(2.25rem, 1.4rem + 4vw, 5.5rem);
+  --text-d2--line-height: 0.9;
+  --text-h3: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  --text-h3--line-height: 1;
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+  --text-lead--line-height: 1.4;
+  --text-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+@theme inline {
+  --font-display: var(--font-bsd), "Arial Narrow", Impact, sans-serif;
+  --font-body: var(--font-sg), system-ui, sans-serif;
+  --font-mono: var(--font-jbm), ui-monospace, monospace;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --space-11: 192px;
+  --section-y: clamp(96px, 6rem + 6vw, 192px);
+
+  --dur-instant: 90ms;
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-slow: 800ms;
+  --dur-epic: 1200ms;
+  --stagger-xs: 0.03s;
+  --stagger-sm: 0.06s;
+  --stagger-md: 0.12s;
+
+  --grad-haze: radial-gradient(60% 50% at 70% 30%, rgba(123, 59, 255, 0.55) 0%, rgba(123, 59, 255, 0) 70%);
+  --grad-haze-low: radial-gradient(80% 60% at 20% 100%, rgba(123, 59, 255, 0.35) 0%, transparent 70%);
+  --grad-lime-edge: linear-gradient(90deg, transparent, rgba(198, 255, 26, 0.6), transparent);
+
+  --header-h: 60px;
+  --ticket-bar-h: 64px;
+
+  /* grid */
+  --cols: 4;
+  --gutter: 12px;
+  --margin: 16px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --cols: 8;
+    --gutter: 20px;
+    --margin: 32px;
+    --header-h: 72px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --cols: 12;
+    --gutter: 24px;
+    --margin: 40px;
+  }
+}
+@media (min-width: 1536px) {
+  :root {
+    --gutter: 32px;
+    --margin: 64px;
+  }
+}
+
+/* ───────────── Base ───────────── */
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-bone);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 72px;
+  }
+  body {
+    background: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Reserve the mobile sticky ticket bar height (§3.7) */
+    padding-bottom: var(--ticket-bar-h);
+  }
+  @media (min-width: 768px) {
+    body {
+      padding-bottom: 0;
+    }
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-void);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/* ───────────── Utilities ───────────── */
+@utility grid-site {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--margin);
+  max-width: calc(1600px + 2 * var(--margin));
+  margin-inline: auto;
+  width: 100%;
+}
+
+@utility container-site {
+  padding-inline: var(--margin);
+  max-width: calc(1600px + 2 * var(--margin));
+  margin-inline: auto;
+  width: 100%;
+}
+
+@utility full-bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-bone);
+}
+
+@utility font-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility section-y {
+  padding-block: var(--section-y);
+}
+
+@utility focus-ring-on-lime {
+  &:focus-visible {
+    outline-color: var(--color-bone);
+    box-shadow: 0 0 0 5px var(--color-void);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ───────────── Components ───────────── */
+
+/* Primary pill CTA. Label is duplicated for the slide-up hover (animation hook). */
+.btn-label-stack {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+}
+.btn-label-stack [data-btn-label-clone] {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+}
+
+/* Lineup: siblings dim while one row is hovered or focused (desktop, §5.3) */
+@media (hover: hover) and (pointer: fine) {
+  .lineup:has([data-lineup-hit]:hover) [data-lineup-row]:not(:has([data-lineup-hit]:hover)) [data-lineup-hit] {
+    opacity: 0.35;
+  }
+}
+/* (dims the row content, not the <li>, so Framer Motion / GSAP can own the <li>'s opacity) */
+.lineup:has([data-lineup-hit]:focus-visible) [data-lineup-row]:not(:has([data-lineup-hit]:focus-visible)) [data-lineup-hit] {
+  opacity: 0.35;
+}
+[data-lineup-hit]:hover [data-lineup-name],
+[data-lineup-hit]:focus-visible [data-lineup-name] {
+  color: var(--color-lime);
+  transform: translateX(24px);
+}
+
+/* Reduced-motion lineup fallback: static thumbnail at the row's right edge */
+.row-thumb {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-lineup-hit]:hover .row-thumb,
+  [data-lineup-hit]:focus-visible .row-thumb {
+    display: block;
+  }
+  [data-cursor-poster] {
+    display: none !important;
+  }
+}
+html.reduced [data-lineup-hit]:hover .row-thumb,
+html.reduced [data-lineup-hit]:focus-visible .row-thumb {
+  display: block;
+}
+html.reduced [data-cursor-poster] {
+  display: none !important;
+}
+
+/* Ticket perforation: semicircle notches at 62% height, cut with mask (§3.6) */
+.ticket-notched {
+  --notch: 10px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 62%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 62%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 62%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 62%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) right / 51% 100% no-repeat;
+}
+
+/* Grain (§4.2) */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 240px 240px;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+
+/* Live dot (countdown, phase line). Pulse ring is CSS (§5.0) and stops when reduced. */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-lime);
+  flex: none;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-lime);
+  animation: live-pulse 1.6s var(--ease-out-quart) infinite;
+}
+@keyframes live-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* Scroll hint line loop (§5.0, CSS-owned) */
+.scroll-hint-line {
+  transform-origin: top;
+  animation: scroll-hint 1.8s var(--ease-in-out-quint) infinite;
+}
+@keyframes scroll-hint {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  50.01% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* Global reduced-motion: stop CSS loops & transitions (also for html.reduced) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html.reduced *,
+html.reduced *::before,
+html.reduced *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   Animation layer (src/animations). See DESIGN.md "Implementation notes (animation agent)".
+   ───────────────────────────────────────────────────────────── */
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Pre-hide: only between first paint and the motion layer booting (`.motion-booted`), only with JS,
+   never when reduced. After boot GSAP owns initial states, so content rendered later is never hidden.
+   The preflight script drops `.js-motion` after 4s if the layer never boots. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion:not(.reduced):not(.motion-booted) :is(
+      [data-reveal="fade-up"],
+      [data-reveal="lines"],
+      [data-reveal="stagger"] > *,
+      [data-hero-mega] [data-char],
+      [data-hero-line],
+      [data-countdown],
+      [data-hero-cta],
+      [data-scroll-hint],
+      [data-hero-field],
+      [data-hero-haze]
+    ) {
+    opacity: 0;
+  }
+  html.js-motion:not(.reduced):not(.motion-booted) [data-reveal="rule"] {
+    transform: scaleX(0);
+  }
+  html.js-motion:not(.reduced):not(.motion-booted):has([data-hero]) [data-site-header] > div {
+    opacity: 0;
+  }
+
+  /* Grain boil (§5.12): 6 stepped positions at 8fps */
+  html.js-motion:not(.reduced) .grain {
+    inset: -5%;
+    animation: grain-boil 0.75s steps(1) infinite;
+  }
+
+  /* Pill CTA label slide-up (§5.6) */
+  html:not(.reduced) [data-btn-label-stack] > * {
+    transition: transform 350ms var(--ease-out-quart);
+  }
+  html:not(.reduced) :is(a, button):is(:hover, :focus-visible) > [data-btn-label-stack] > [data-btn-label] {
+    transform: translateY(-100%);
+  }
+  html:not(.reduced) :is(a, button):is(:hover, :focus-visible) > [data-btn-label-stack] > [data-btn-label-clone] {
+    transform: translateY(0);
+  }
+}
+@keyframes grain-boil {
+  0% { transform: translate(0, 0); }
+  16% { transform: translate(-2%, 1%); }
+  33% { transform: translate(1.5%, -2%); }
+  50% { transform: translate(-1%, 2%); }
+  66% { transform: translate(2%, 1.5%); }
+  83% { transform: translate(-1.5%, -1%); }
+}
+
+/* Hero idle glitch slice (§5.0): UV duplicate, x+4px, clipped to a 10% band, shown 120ms */
+[data-hero-mega] [data-char]::before {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  color: var(--color-uv);
+  transform: translateX(4px);
+  clip-path: inset(var(--slice, 45%) 0 calc(90% - var(--slice, 45%)) 0);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-hero-mega] [data-char][data-glitch]::before {
+  opacity: 1;
+}
+
+/* Marquee hover (desktop): row A names turn lime while it slows */
+@media (hover: hover) and (pointer: fine) {
+  [data-marquee]:hover [data-marquee-band]:first-of-type [data-marquee-item] {
+    color: var(--color-lime);
+  }
+}
+
+/* Experience pinned layout (desktop, set by useExperiencePin): one viewport, panels stacked in one cell */
+[data-exp-pinned] {
+  padding-block: 0;
+}
+[data-exp-pinned] [data-exp-pin] {
+  min-height: 100svh;
+  align-content: center;
+  padding-block: calc(var(--header-h) + 24px) 32px;
+}
+[data-exp-pinned] [data-exp-stack] {
+  display: grid;
+}
+[data-exp-pinned] [data-exp-panel] {
+  grid-area: 1 / 1;
+  transform-origin: 50% 30%;
+}
+[data-exp-pinned] [data-exp-media] {
+  max-height: 42svh;
+}
+[data-exp-pinned] [data-exp-media] [data-media-slot] {
+  height: 100%;
+}
