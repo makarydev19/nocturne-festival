@@ -5,14 +5,17 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { setLenis, scrollToTarget } from "./lenis";
-import { isFinePointer, isReducedNow } from "./prefs";
+import { DESKTOP_QUERY, isFinePointer, isReducedNow, isTouchDevice } from "./prefs";
 import { scrambleTo } from "./scramble";
 import { useReveal } from "./useReveal";
 
 /**
  * Global motion layer, mounted once in the root layout (it survives route changes, so Lenis, the
  * ticker bridge and the chrome effects are created exactly once and torn down on unmount):
- * - Lenis smooth scroll driven by gsap.ticker, feeding ScrollTrigger (§5 libraries). Off when reduced.
+ * - Lenis smooth scroll driven by gsap.ticker, feeding ScrollTrigger (§5 libraries). Off when reduced,
+ *   and off on touch-first devices: with `syncTouch: false` it never smoothed touch there, it only
+ *   added non-passive window touch listeners (each touch scroll waited on the main thread) and an
+ *   <html> class rewrite (full style recalc) at each scroll start / stop. Anchors still ease natively.
  * - Same-page anchor links (`#top`, `#faq` …) scroll through Lenis.
  * - ScrollTrigger.refresh() once web fonts are ready.
  * - Header hide on scroll down / show on scroll up past 400px (§5.9).
@@ -31,7 +34,7 @@ export function MotionRoot() {
 
   // ── Lenis ⇄ GSAP ticker ⇄ ScrollTrigger
   useEffect(() => {
-    if (reduced || isReducedNow()) return;
+    if (reduced || isReducedNow() || isTouchDevice()) return;
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, syncTouch: false, autoRaf: false });
     setLenis(lenis);
     const onTick = (time: number) => lenis.raf(time * 1000);
@@ -138,7 +141,12 @@ export function MotionRoot() {
       if (!wrap || !chars.length || !fill || !fillChars) return;
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: wrap, start: "top bottom", end: "bottom bottom", scrub: true, refreshPriority: -10 },
+        // Phones / tablets: the wordmark is only ~80px tall, so "bottom bottom" was an ~80px scrub that a
+        // single flick crossed in a frame or two (the chars and the lime sweep just popped in). Below
+        // desktop, run it to the end of the page (~3x the range) with a short catch-up instead.
+        scrollTrigger: window.matchMedia(DESKTOP_QUERY).matches
+          ? { trigger: wrap, start: "top bottom", end: "bottom bottom", scrub: true, refreshPriority: -10 }
+          : { trigger: wrap, start: "top bottom", end: "max", scrub: 0.6, refreshPriority: -10 },
       });
       tl.fromTo([chars, fillChars], { yPercent: 60 }, { yPercent: 0, duration: 0.7, stagger: (i) => (i % chars.length) * 0.04 }, 0);
       tl.fromTo(fill, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.42 }, ">");

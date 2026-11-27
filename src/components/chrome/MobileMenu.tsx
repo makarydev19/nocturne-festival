@@ -29,6 +29,7 @@ export function MobileMenu(props: MobileMenuProps) {
 
 function MenuPanel({ open, onClose }: MobileMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const releaseRef = useRef<(() => void) | null>(null);
   const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -61,10 +62,17 @@ function MenuPanel({ open, onClose }: MobileMenuProps) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     getLenis()?.stop();
-    return () => {
-      document.removeEventListener("keydown", onKey);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
       document.body.style.overflow = prevOverflow;
       getLenis()?.start();
+    };
+    releaseRef.current = release;
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      release();
     };
   }, [open, onClose]);
 
@@ -79,7 +87,15 @@ function MenuPanel({ open, onClose }: MobileMenuProps) {
       aria-modal="true"
       aria-label="Menu"
       data-menu-panel=""
-      className="fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-surface"
+      // The panel scrolls natively (short landscape screens) while Lenis is stopped.
+      data-lenis-prevent=""
+      // Release the scroll lock as soon as a link is tapped, before the link scrolls (capture runs first).
+      // Releasing it later, when the 0.5s exit ended, called lenis.start(), whose reset() cancelled the
+      // in-flight scroll: "Stages", "Experience" and "FAQ" stopped a few hundred px short of their section.
+      onClickCapture={(e) => {
+        if ((e.target as HTMLElement).closest("a")) releaseRef.current?.();
+      }}
+      className="fixed inset-0 z-[45] flex flex-col overflow-y-auto overscroll-contain bg-surface"
     >
       <div className="container-site flex h-[var(--header-h)] shrink-0 items-center justify-between">
         <TransitionLink href="/" onClick={onClose} className="font-display text-2xl font-black uppercase leading-none" ariaLabel="NOCTURNE home">

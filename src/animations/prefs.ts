@@ -13,6 +13,12 @@ export function isReducedNow(): boolean {
   return window.matchMedia(REDUCE_QUERY).matches || document.documentElement.classList.contains("reduced");
 }
 
+/** Touch-first devices (phones, tablets): no hover, coarse pointer. */
+export const TOUCH_QUERY = "(hover: none) and (pointer: coarse)";
+export function isTouchDevice(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(TOUCH_QUERY).matches;
+}
+
 export function isFinePointer(): boolean {
   return typeof window !== "undefined" && window.matchMedia(FINE_POINTER_QUERY).matches;
 }

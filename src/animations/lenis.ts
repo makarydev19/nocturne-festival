@@ -2,7 +2,8 @@ import type Lenis from "lenis";
 
 /**
  * Module singleton for the one Lenis instance (created by <MotionRoot>, which lives in the root layout
- * and therefore survives route changes and Activity hiding). `null` under reduced motion → native scroll.
+ * and therefore survives route changes and Activity hiding). `null` under reduced motion and on touch
+ * devices → native scroll.
  */
 let instance: Lenis | null = null;
 
@@ -32,5 +33,8 @@ export function scrollToTarget(target: number | string | HTMLElement, opts: { im
     if (!el) return;
     top = el.getBoundingClientRect().top + window.scrollY + offset;
   }
-  window.scrollTo({ top, behavior: "auto" });
+  // No Lenis (touch devices, reduced motion / Pause motion): native eased scroll unless reduced or immediate.
+  const html = document.documentElement;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || html.classList.contains("reduced");
+  window.scrollTo({ top, behavior: opts.immediate || reduced ? "auto" : "smooth" });
 }

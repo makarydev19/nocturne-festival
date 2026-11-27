@@ -824,3 +824,11 @@ All motion code lives in `src/animations/`. GSAP plugins (ScrollTrigger, SplitTe
 - **Scramble:** `scrambleTo` puts the original word spaces back on every frame, so wrapped headings (e.g. the FAQ title) no longer overflow into neighbouring columns while decoding.
 - **Countdown:** auto-sized columns and a 44/52/56px digit scale at lg/xl/1440, so 3-digit days no longer overflow their cell between 1024 and 1440.
 - **Media:** `media.heroField` and `media.posters` are now wired up (`Hero`, `PosterArt`). Every entry in `media.ts` is swappable.
+
+## Mobile reliability + performance pass
+Tested on the prod build with Playwright (iPhone 13 / Pixel 7, `page.tap`, CPU ×4, CDP touch flicks, rAF frame log + long-task observer).
+- **Menu links to a section on the same page stopped short** (`/#stages`, `/#experience`, `/#faq` from `/`): the target landed 280–350px below the header. Cause: the menu released its scroll lock only once its 0.5s exit animation ended, and `lenis.start()` calls `reset()`, which cancelled the scroll the link had just started. The panel now releases the lock in a click-capture handler before the link scrolls (the cleanup is idempotent). It also has `data-lenis-prevent` and `overscroll-contain`.
+- **Lenis is skipped on touch devices** (`(hover: none) and (pointer: coarse)`, `isTouchDevice()` in `prefs.ts`). With `syncTouch: false` it never smoothed touch; it only added non-passive touch listeners and rewrote the `<html>` class at each scroll start and stop. Without Lenis, `scrollToTarget` uses native smooth scrolling, or an instant jump when reduced or when the scroll is `immediate`.
+- **The grain overlay has no `mix-blend-mode` on touch devices** (plain alpha 0.035). The overlay is a fixed, full-viewport layer that also boils at 8fps.
+- **Footer wordmark scrub below 1024px** now runs `top bottom` → `max` with `scrub: 0.6`. The old range was about 80px on a phone, so the chars and the lime sweep popped in during a single flick. Desktop is unchanged.
+- Checked and left as is: the hero canvas and Experience idle loops already pause off screen, and the marquee ticker runs only while it is on screen. The menu is a sibling of the transformed header, not a child. The header's `backdrop-filter` showed no measurable main-thread cost.
